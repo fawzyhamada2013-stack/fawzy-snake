@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Snake Pro</title>
+
+<style>
+body{
+margin:0;
+background:#1b1b1b;
+text-align:center;
+font-family:Arial;
+color:white;
+}
+
+h1{
+margin:10px;
+}
+
+#info{
+font-size:22px;
+margin-bottom:10px;
+}
+
+canvas{
+background:#000;
+border:4px solid lime;
+}
+</style>
+</head>
+<body>
+
+<h1>🐍 Snake Pro</h1>
+
+<div id="info">
+النقاط: <span id="score">0</span>
+|
+المستوى: <span id="level">1</span>
+</div>
+
+<canvas id="game" width="600" height="600"></canvas>
+
+<script>
+
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+
+const box=30;
+
+let snake=[
+{x:300,y:300}
+];
+
+const foods=["🍎","🍔","🍕","🍇","🍓"];
+
+let food={
+x:Math.floor(Math.random()*20)*box,
+y:Math.floor(Math.random()*20)*box,
+emoji:"🍎"
+};
+
+let score=0;
+let level=1;
+let speed=150;
+
+let dx=box;
+let dy=0;
+
+document.addEventListener("keydown",move);
+
+function move(e){
+
+if(e.key==="ArrowUp" && dy===0){
+dx=0;
+dy=-box;
+}
+
+if(e.key==="ArrowDown" && dy===0){
+dx=0;
+dy=box;
+}
+
+if(e.key==="ArrowLeft" && dx===0){
+dx=-box;
+dy=0;
+}
+
+if(e.key==="ArrowRight" && dx===0){
+dx=box;
+dy=0;
+}
+}
+
+function createFood(){
+
+food={
+x:Math.floor(Math.random()*20)*box,
+y:Math.floor(Math.random()*20)*box,
+emoji:foods[Math.floor(Math.random()*foods.length)]
+};
+
+}
+
+function draw(){
+
+ctx.clearRect(0,0,600,600);
+
+ctx.font="28px Arial";
+ctx.fillText(food.emoji,food.x,food.y+25);
+
+for(let i=0;i<snake.length;i++){
+
+if(i===0){
+ctx.font="28px Arial";
+ctx.fillText("🐍",snake[i].x,snake[i].y+25);
+}else{
+ctx.fillStyle="lime";
+ctx.fillRect(
+snake[i].x+5,
+snake[i].y+5,
+20,
+20
+);
+}
+}
+
+let headX=snake[0].x+dx;
+let headY=snake[0].y+dy;
+
+if(headX===food.x && headY===food.y){
+
+score++;
+
+document.getElementById("score").textContent=score;
+
+if(score%5===0){
+
+level++;
+document.getElementById("level").textContent=level;
+
+clearInterval(gameLoop);
+
+speed=Math.max(50,speed-15);
+
+gameLoop=setInterval(draw,speed);
+}
+
+createFood();
+
+}else{
+snake.pop();
+}
+
+let newHead={
+x:headX,
+y:headY
+};
+
+if(
+headX<0||
+headY<0||
+headX>=600||
+headY>=600
+){
+gameOver();
+return;
+}
+
+for(let i=1;i<snake.length;i++){
+if(
+headX===snake[i].x &&
+headY===snake[i].y
+){
+gameOver();
+return;
+}
+}
+
+snake.unshift(newHead);
+
+}
+
+function gameOver(){
+
+alert(
+"انتهت اللعبة!\nالنقاط: "
++score+
+"\nالمستوى: "
++level
+);
+
+location.reload();
+
+}
+
+createFood();
+
+let gameLoop=setInterval(draw,speed);
+
+</script>
+
+</body>
+</html>
